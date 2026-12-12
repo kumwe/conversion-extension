@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/vendor export-ignore
+/composer.lock export-ignore
+/tests export-ignore
+/tools export-ignore
+/phpstan.neon export-ignore
+/phpcs.xml export-ignore
+/.phpstan-cache export-ignore

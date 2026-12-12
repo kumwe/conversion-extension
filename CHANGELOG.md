@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- Ship the Core-compatible package release record in `docs/release-record.md` and reject multi-line YAML scalars before publication.
+- Verify that the installed archive retains the reviewed record and manifests, and exclude development files from Git source archives.
+- Preserve both provider definitions and the exact Contribution 0.1.1 and Conversion 0.1.5 requirements.
+
 ## 0.1.4
 
 - Run the shipped example directly from an installed package using an explicit consumer Composer autoload path.

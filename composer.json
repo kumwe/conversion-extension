@@ -72,6 +72,8 @@
     "exclude": [
       "/.git",
       "/.github",
+      "/.gitattributes",
+      "/.gitignore",
       "/vendor",
       "/composer.lock",
       "/tests",

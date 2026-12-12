@@ -37,10 +37,32 @@ $consumer = ['name' => 'kumwe/isolated-consumer', 'require' => $require, 'reposi
 file_put_contents($temporary . '/composer.json', json_encode($consumer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
 $run(['composer', 'install', '--no-dev', '--classmap-authoritative', '--no-scripts', '--no-plugins', '--no-interaction'], $temporary);
 $installed = $temporary . '/vendor/' . $manifest['name'];
-foreach (['src', 'resources/public-api/v1.json', 'resources/capabilities/v1.json', 'resources/service-map/v1.json', 'resources/migration/source-map.json', 'docs/release-record.md', 'examples/consumer.php'] as $path) {
-    if (!file_exists($installed . '/' . $path)) { throw new RuntimeException('Archive missing ' . $path); }
+$reviewedFiles = [
+    'CHARTER.md',
+    'README.md',
+    'docs/release-record.md',
+    'docs/public-api.md',
+    'docs/architecture.md',
+    'docs/integration.md',
+    'resources/public-api/v1.json',
+    'resources/capabilities/v1.json',
+    'resources/service-map/v1.json',
+    'resources/migration/source-map.json',
+    'examples/consumer.php',
+];
+foreach ($reviewedFiles as $path) {
+    if (!is_file($installed . '/' . $path)) {
+        throw new RuntimeException('Archive missing ' . $path);
+    }
+    $expected = hash_file('sha256', $root . '/' . $path);
+    if ($expected === false || hash_file('sha256', $installed . '/' . $path) !== $expected) {
+        throw new RuntimeException('Installed file differs from source: ' . $path);
+    }
 }
-foreach (['tests', 'tools', 'vendor', '.git'] as $path) {
+if (!is_dir($installed . '/src')) {
+    throw new RuntimeException('Archive missing src');
+}
+foreach (['tests', 'tools', 'vendor', '.git', '.github', 'phpcs.xml', 'phpstan.neon'] as $path) {
     if (file_exists($installed . '/' . $path)) { throw new RuntimeException('Development content in package archive: ' . $path); }
 }
 $smoke = <<<'SMOKE'

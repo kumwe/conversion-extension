@@ -1,6 +1,16 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {readDocuments, validateSchemas, verifyRelations} = require('./verify.cjs');
+const {parseRecord, readDocuments, validateSchemas, verifyRelations} = require('./verify.cjs');
+// The 0.1.4 handoff wrapped plain scalars, which YAML folded before schema validation.
+const wrappedValues = [
+  'Native serialization\n  conveys no authority.',
+  '"Native serialization\n  conveys no authority."',
+  '>\n  Native serialization conveys no authority.',
+];
+for (const value of wrappedValues) {
+  assert.throws(() => parseRecord('serialization_contract: ' + value), /one physical line/);
+}
+assert.deepEqual(parseRecord('name: provider\n# comment\npriority: 1'), {name: 'provider', priority: 1});
 const original = readDocuments();
 const api = 'resources/public-api/v1.json';
 const caps = 'resources/capabilities/v1.json';
@@ -32,4 +42,4 @@ for (const [description, mutate, validate, expected] of fixtures) {
   mutate(values);
   assert.throws(() => validate(values), expected, description);
 }
-console.log('Governance refusal regressions passed: ' + fixtures.length + ' independent malformed or inconsistent documents.');
+console.log('Governance refusal regressions passed: ' + fixtures.length + ' document fixtures and ' + wrappedValues.length + ' multi-line scalars.');

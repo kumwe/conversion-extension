@@ -16,6 +16,18 @@ const files = {
 const ajv = new Ajv2020({allErrors: true, strict: false});
 const validators = Object.fromEntries(Object.entries(files).map(([file, schema]) => [file,
   ajv.compile(JSON.parse(fs.readFileSync(path.join(__dirname, 'schemas', schema), 'utf8')))]));
+function parseRecord(source) {
+  const document = yaml.parseDocument(source, {uniqueKeys: true});
+  if (document.errors.length) throw document.errors[0];
+  // Core reads physical lines. After folding, the original line breaks are lost.
+  yaml.visit(document, {
+    Scalar(_, node) {
+      const [start, end] = node.range;
+      assert(!/[\r\n]/.test(source.slice(start, end)), 'Release record scalars must occupy one physical line');
+    },
+  });
+  return document.toJS();
+}
 function readDocuments(directory = root) {
   const result = {};
   for (const file of Object.keys(files)) {
@@ -24,7 +36,7 @@ function readDocuments(directory = root) {
       assert(text.startsWith('---\n'), 'Release record must start with YAML front matter');
       const closing = text.indexOf('\n---\n', 4);
       assert(closing > 0, 'Release record closing front-matter fence is required');
-      result[file] = yaml.parse(text.slice(4, closing), {uniqueKeys: true});
+      result[file] = parseRecord(text.slice(4, closing));
       const headings = [...text.slice(closing + 5).matchAll(/^## (.+)$/gm)].map(match => match[1]);
       assert.deepEqual(headings, ["Package contract","Public API and responsibility","Dependencies and semantic inputs","Consumer contract","Test ownership","Consumer verification","Compatibility and drift","Validation"]);
     } else result[file] = JSON.parse(text);
@@ -95,5 +107,5 @@ function verify() {
   }
   console.log('All three authoritative package schemas, full discriminated record, source/docs and ownership relationships passed.');
 }
-module.exports = {readDocuments, validateSchemas, verifyRelations};
+module.exports = {parseRecord, readDocuments, validateSchemas, verifyRelations};
 if (require.main === module) verify();
