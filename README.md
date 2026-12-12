@@ -12,7 +12,7 @@ provider declarations to canonical Conversion requests. “Extension” means a 
 ## Installation
 
 ```bash
-composer require kumwe/conversion-extension:0.1.4
+composer require kumwe/conversion-extension:0.1.5
 ```
 
 Requires PHP `^8.5`, Contribution 0.1.1 and Conversion 0.1.5. Pre-1.0 consumers pin an independently

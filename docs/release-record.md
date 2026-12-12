@@ -107,11 +107,11 @@ ownership:
   next_consumer: kumwe/app
   public_manifests:
     - path: resources/public-api/v1.json
-      sha256: 5520fe30fc1e99030849e14806396375daa18c53a42a17094248ba5cdd56fc97
+      sha256: f46bc42eeb1cfda62d0e970d6a9cea6adc8340901544cfdc4aa88efb6bd5ba0d
     - path: resources/capabilities/v1.json
-      sha256: 9bbd3bb0a65ac5f21668b5ed75125b0e6e8705b124bca8caf96c510aac73904b
+      sha256: 844df2877a82f8917ecf28c7d6f694d3c80d16994cf045f1c14d8b5d57c534e7
     - path: resources/service-map/v1.json
-      sha256: f07fea2bd537ec495a2538030d4c370c22f37ccac2c14e2d04a01d419f41cba4
+      sha256: b4885d060acb08f4f31953e78421425c541addcee4e5f41e17d0db73002dd0bc
   intentionally_excluded:
     - Signed manifest declarations and ExtensionBindingRegistrar::moneyRateProvider()/unitConversionProvider() own registration.
     - MoneyRateProviderRegistrar and UnitConversionProviderRegistrar are withdrawn contracts and must not be recreated.
@@ -140,7 +140,7 @@ documentation:
   integration_or_consumer: docs/integration.md
   examples:
     - examples/consumer.php
-  changelog_record: CHANGELOG.md / 0.1.4
+  changelog_record: CHANGELOG.md / 0.1.5
 release_expectations:
   version_policy: Pin exact stable versions; preserve coherent released dependency graphs until verified successors are available.
   expected_artifact_types:
@@ -261,6 +261,6 @@ attestations; a version heading or this record alone cannot prove publication or
 ## Validation
 
 Run `composer governance:install`, `composer install` and `composer check`. The gate requires complete schemas,
-17 independent malformed-document regressions, source/API/documentation consistency, static analysis, runtime examples,
+malformed-document and multi-line scalar regressions, source/API/documentation consistency, static analysis, runtime examples,
 dependency readiness, release integrity and an isolated production archive consumer. Hosted CI supplies the final
 `Package gate` result for the exact tested commit.
